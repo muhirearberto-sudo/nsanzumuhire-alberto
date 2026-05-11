@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LiveMatch — Stream Football Live</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',sans-serif;background:#050505;color:#fff;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:#0a0a0a}
+::-webkit-scrollbar-thumb{background:#333;border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:#555}
+
+/* HEADER */
+header{width:100%;padding:16px 40px;display:flex;justify-content:space-between;align-items:center;background:rgba(5,5,5,0.85);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,0.06);position:sticky;top:0;z-index:1000}
+.logo{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:600;letter-spacing:-0.5px}
+.logo-icon{width:36px;height:36px;background:#3b82f6;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px}
+nav{display:flex;align-items:center;gap:8px}
+nav a{color:#a3a3a3;text-decoration:none;padding:8px 16px;border-radius:8px;font-size:14px;font-weight:500;transition:all .3s}
+nav a:hover{color:#fff;background:rgba(255,255,255,0.06)}
+nav a.active{color:#fff;background:rgba(59,130,246,0.15);color:#60a5fa}
+.live-badge-header{display:inline-flex;align-items:center;gap:6px;background:rgba(239,68,68,0.15);color:#f87171;padding:6px 14px;border-radius:50px;font-size:12px;font-weight:600;letter-spacing:0.5px}
+.live-dot{width:7px;height:7px;background:#ef4444;border-radius:50%;animation:livePulse 1.2s infinite}
+@keyframes livePulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(239,68,68,0.5)}50%{opacity:.7;box-shadow:0 0 0 6px rgba(239,68,68,0)}}
+
+/* HERO */
+.hero{padding:80px 40px 40px;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-200px;left:50%;transform:translateX(-50%);width:800px;height:500px;background:radial-gradient(circle,rgba(59,130,246,0.08) 0%,transparent 70%);pointer-events:none}
+.hero h1{font-size:clamp(32px,6vw,56px);font-weight:600;line-height:1.1;letter-spacing:-1.5px;margin-bottom:16px;background:linear-gradient(to bottom,#fff,#fff,rgba(255,255,255,0.5));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{color:#737373;font-size:16px;line-height:1.7;max-width:500px;margin:0 auto 32px}
+
+/* SEARCH */
+.search-box{max-width:480px;margin:0 auto;position:relative}
+.search-box input{width:100%;padding:14px 20px 14px 48px;border:1px solid rgba(255,255,255,0.08);border-radius:12px;background:rgba(23,23,23,0.6);backdrop-filter:blur(8px);color:#fff;font-size:14px;font-family:'Inter',sans-serif;outline:none;transition:all .3s}
+.search-box input::placeholder{color:#525252}
+.search-box input:focus{border-color:rgba(59,130,246,0.4);box-shadow:0 0 0 3px rgba(59,130,246,0.1)}
+.search-box iconify-icon{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:#525252;font-size:18px}
+
+/* MAIN LAYOUT */
+.main-container{display:grid;grid-template-columns:1fr 360px;gap:24px;padding:0 40px 60px;max-width:1400px;margin:0 auto}
+@media(max-width:1024px){.main-container{grid-template-columns:1fr;padding:0 20px 40px}}
+
+/* PLAYER */
+.player-section{background:#0a0a0a;border:1px solid rgba(255,255,255,0.06);border-radius:16px;overflow:hidden}
+.player-header{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid rgba(255,255,255,0.06)}
+.player-header-left{display:flex;align-items:center;gap:10px}
+.player-header-left .live-badge-header{font-size:11px;padding:4px 10px}
+.player-title{font-size:14px;font-weight:500;color:#d4d4d4}
+.player-quality{display:flex;gap:4px}
+.quality-btn{padding:4px 10px;border-radius:6px;border:1px solid rgba(255,255,255,0.08);background:transparent;color:#737373;font-size:11px;cursor:pointer;font-family:'Inter',sans-serif;font-weight:500;transition:all .3s}
+.quality-btn.active,.quality-btn:hover{background:rgba(59,130,246,0.15);color:#60a5fa;border-color:rgba(59,130,246,0.3)}
+.player-frame{width:100%;aspect-ratio:16/9;background:#000;position:relative}
+.player-frame iframe{width:100%;height:100%;border:none}
+.player-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#0a0a0a}
+.player-placeholder iconify-icon{font-size:64px;color:#262626}
+.player-placeholder p{color:#525252;font-size:14px}
+.player-info{padding:16px 20px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid rgba(255,255,255,0.06)}
+.match-teams{display:flex;align-items:center;gap:20px}
+.team{display:flex;align-items:center;gap:8px}
+.team-logo{width:28px;height:28px;border-radius:50%;background:#1a1a1a;display:flex;align-items:center;justify-content:center;font-size:16px}
+.team-name{font-size:14px;font-weight:500}
+.score-box{display:flex;align-items:center;gap:10px;font-size:24px;font-weight:600;letter-spacing:-1px}
+.score-num{min-width:20px;text-align:center}
+.score-divider{color:#404040;font-size:18px}
+.match-meta{display:flex;align-items:center;gap:12px}
+.match-minute{background:rgba(59,130,246,0.15);color:#60a5fa;padding:4px 12px;border-radius:6px;font-size:12px;font-weight:600}
+.match-league{color:#525252;font-size:12px}
+
+/* SIDEBAR */
+.sidebar{display:flex;flex-direction:column;gap:16px}
+.sidebar-title{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:#525252;padding:0 4px}
+.match-list{display:flex;flex-direction:column;gap:8px}
+.match-item{padding:14px;background:rgba(23,23,23,0.4);border:1px solid rgba(255,255,255,0.04);border-radius:12px;cursor:pointer;transition:all .3s;display:flex;align-items:center;justify-content:space-between}
+.match-item:hover{background:rgba(23,23,23,0.8);border-color:rgba(255,255,255,0.08);transform:translateY(-1px)}
+.match-item.active{background:rgba(59,130,246,0.08);border-color:rgba(59,130,246,0.2)}
+.match-item-left{display:flex;align-items:center;gap:12px}
+.match-item-live{width:8px;height:8px;border-radius:50%;background:#ef4444;flex-shrink:0;animation:livePulse 1.2s infinite}
+.match-item-info h4{font-size:13px;font-weight:500;margin-bottom:2px}
+.match-item-info span{font-size:11px;color:#525252}
+.match-item-score{font-size:16px;font-weight:600;letter-spacing:-0.5px;color:#d4d4d4}
+
+/* LIVE SCORES GRID */
+.scores-section{padding:0 40px 60px;max-width:1400px;margin:0 auto}
+@media(max-width:768px){.scores-section{padding:0 20px 40px}}
+.scores-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+.scores-header h2{font-size:20px;font-weight:600;letter-spacing:-0.5px}
+.scores-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.score-card{background:rgba(23,23,23,0.3);border:1px solid rgba(255,255,255,0.05);border-radius:12px;padding:16px;transition:all .4s;animation:fadeUp .6s ease both}
+.score-card:hover{border-color:rgba(255,255,255,0.1);background:rgba(23,23,23,0.5);transform:translateY(-2px)}
+.score-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.score-card-league{font-size:11px;color:#525252;font-weight:500;text-transform:uppercase;letter-spacing:0.5px}
+.score-card-live{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:600;color:#f87171;text-transform:uppercase;letter-spacing:0.5px}
+.score-card-live .live-dot{width:5px;height:5px}
+.score-card-body{display:flex;align-items:center;justify-content:space-between}
+.score-team{display:flex;align-items:center;gap:10px;flex:1}
+.score-team.away{flex-direction:row-reverse;text-align:right}
+.score-team-flag{width:24px;height:24px;border-radius:6px;background:#1a1a1a;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.score-team-name{font-size:13px;font-weight:500;color:#d4d4d4}
+.score-card-score{font-size:20px;font-weight:600;letter-spacing:-0.5px;padding:0 16px;flex-shrink:0}
+.score-card-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.04)}
+.score-card-minute{font-size:11px;color:#60a5fa;font-weight:600}
+.score-card-events{font-size:11px;color:#525252;display:flex;align-items:center;gap:4px}
+
+/* FEATURES */
+.features{padding:60px 40px;max-width:1400px;margin:0 auto}
+@media(max-width:768px){.features{padding:40px 20px}}
+.features h2{font-size:20px;font-weight:600;letter-spacing:-0.5px;margin-bottom:24px;text-align:center}
+.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.feature-card{background:rgba(23,23,23,0.3);border:1px solid rgba(255,255,255,0.04);border-radius:12px;padding:24px;text-align:center;transition:all .4s}
+.feature-card:hover{border-color:rgba(59,130,246,0.2);background:rgba(23,23,23,0.5)}
+.feature-card iconify-icon{font-size:28px;color:#3b82f6;margin-bottom:12px}
+.feature-card h3{font-size:14px;font-weight:600;margin-bottom:6px}
+.feature-card p{font-size:12px;color:#737373;line-height:1.6}
+
+/* FOOTER */
+footer{border-top:1px solid rgba(255,255,255,0.05);padding:30px 40px;text-align:center}
+footer p{color:#404040;font-size:12px}
+footer a{color:#3b82f6;text-decoration:none}
+
+/* TOAST */
+.toast{position:fixed;bottom:30px;right:30px;background:rgba(23,23,23,0.95);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:14px 20px;display:flex;align-items:center;gap:10px;font-size:13px;color:#d4d4d4;z-index:2000;transform:translateY(100px);opacity:0;transition:all .4s cubic-bezier(.4,0,.2,1)}
+.toast.show{transform:translateY(0);opacity:1}
+.toast iconify-icon{color:#3b82f6;font-size:18px}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes livePulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(239,68,68,0.4)}50%{opacity:.6;box-shadow:0 0 0 6px rgba(239,68,68,0)}}
+
+/* MOBILE NAV */
+.mobile-toggle{display:none;background:none;border:none;color:#a3a3a3;font-size:24px;cursor:pointer}
+@media(max-width:768px){
+  nav{display:none;position:absolute;top:100%;left:0;right:0;background:rgba(5,5,5,0.98);backdrop-filter:blur(12px);flex-direction:column;padding:16px;border-bottom:1px solid rgba(255,255,255,0.06)}
+  nav.open{display:flex}
+  nav a{padding:12px 16px}
+  .mobile-toggle{display:block}
+  header{position:relative}
+  .match-teams{flex-direction:column;gap:8px;align-items:flex-start}
+  .player-info{flex-direction:column;gap:12px;align-items:flex-start}
+  .match-meta{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">⚽</div>
+    LiveMatch
+  </div>
+  <button class="mobile-toggle" onclick="document.querySelector('nav').classList.toggle('open')">
+    <iconify-icon icon="lucide:menu"></iconify-icon>
+  </button>
+  <nav>
+    <a href="#" class="active">Home</a>
+    <a href="#live">Live</a>
+    <a href="#scores">Scores</a>
+    <a href="#features">About</a>
+    <span class="live-badge-header"><span class="live-dot"></span> 5 LIVE</span>
+  </nav>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <h1>Football Matches.<br>Live. Free.</h1>
+  <p>Watch live football streams from around the world. Premier League, La Liga, Champions League and more — all in one place.</p>
+  <div class="search-box">
+    <iconify-icon icon="lucide:search"></iconify-icon>
+    <input type="text" id="searchInput" placeholder="Search team, league or match..." onkeyup="filterMatches()">
+  </div>
+</section>
+
+<!-- MAIN PLAYER + SIDEBAR -->
+<section class="main-container" id="live">
+  <!-- PLAYER -->
+  <div class="player-section" style="animation:fadeUp .6s ease both">
+    <div class="player-header">
+      <div class="player-header-left">
+        <span class="live-badge-header"><span class="live-dot"></span> LIVE</span>
+        <span class="player-title" id="playerTitle">Arsenal vs Chelsea — Premier League</span>
+      </div>
+      <div class="player-quality">
+        <button class="quality-btn active" onclick="setQuality(this)">HD</button>
+        <button class="quality-btn" onclick="setQuality(this)">SD</button>
+        <button class="quality-btn" onclick="setQuality(this)">Auto</button>
+      </div>
+    </div>
+    <div class="player-frame" id="playerFrame">
+      <div class="player-placeholder" id="playerPlaceholder">
+        <iconify-icon icon="lucide:play-circle"></iconify-icon>
+        <p>Select a match to start watching</p>
+      </div>
+    </div>
+    <div class="player-info" id="playerInfo" style="display:none">
+      <div class="match-teams">
+        <div class="team">
+          <div class="team-logo" id="homeLogo">⚽</div>
+          <span class="team-name" id="homeName">Arsenal</span>
+        </div>
+        <div class="score-box">
+          <span class="score-num" id="homeScore">2</span>
+          <span class="score-divider">:</span>
+          <span class="score-num" id="awayScore">1</span>
+        </div>
+        <div class="team">
+          <div class="team-logo" id="awayLogo">⚽</div>
+          <span class="team-name" id="awayName">Chelsea</span>
+        </div>
+      </div>
+      <div class="match-meta">
+        <span class="match-minute" id="matchMinute">67'</span>
+        <span class="match-league" id="matchLeague">Premier League</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar" style="animation:fadeUp .8s ease both">
+    <span class="sidebar-title">Live Now</span>
+    <div class="match-list" id="matchList"></div>
+  </div>
+</section>
+
+<!-- LIVE SCORES -->
+<section class="scores-section" id="scores">
+  <div class="scores-header">
+    <h2>Live Scores</h2>
+    <span style="font-size:12px;color:#525252">Auto-updating</span>
+  </div>
+  <div class="scores-grid" id="scoresGrid"></div>
+</section>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <h2>Why LiveMatch?</h2>
+  <div class="features-grid">
+    <div class="feature-card">
+      <iconify-icon icon="lucide:radio"></iconify-icon>
+      <h3>Real-Time Streams</h3>
+      <p>Watch matches as they happen with minimal delay from global sources.</p>
+    </div>
+    <div class="feature-card">
+      <iconify-icon icon="lucide:bar-chart-3"></iconify-icon>
+      <h3>Live Scores</h3>
+      <p>Track goals, cards and match minutes updated in real-time.</p>
+    </div>
+    <div class="feature-card">
+      <iconify-icon icon="lucide:smartphone"></iconify-icon>
+      <h3>Mobile Friendly</h3>
+      <p>Watch on any device — phone, tablet or desktop. Fully responsive.</p>
+    </div>
+    <div class="feature-card">
+      <iconify-icon icon="lucide:zap"></iconify-icon>
+      <h3>Zero Buffering</h3>
+      <p>Optimized streams with adaptive quality for smooth playback.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2025 LiveMatch — Designed for football fans worldwide. Not affiliated with any league or broadcaster.</p>
+</footer>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <iconify-icon icon="lucide:check-circle"></iconify-icon>
+  <span id="toastMsg">Stream loaded!</span>
+</div>
+
+<script>
+// ===================== MATCH DATA =====================
+const matches = [
+  {
+    id: 1,
+    home: 'Arsenal', away: 'Chelsea',
+    homeEmoji: '🔴', awayEmoji: '🔵',
+    league: 'Premier League',
+    minute: 67,
+    homeScore: 2, awayScore: 1,
+    events: 'Saka 23\', Havertz 55\' — Palmer 41\'',
+    stream: 'https://www.youtube.com/embed/LXb3EKWsInQ?autoplay=1&mute=1',
+    live: true
+  },
+  {
+    id: 2,
+    home: 'Real Madrid', away: 'Barcelona',
+    homeEmoji: '⚪', awayEmoji: '🔴🔵',
+    league: 'La Liga',
+    minute: 34,
+    homeScore: 1, awayScore: 1,
+    events: 'Vinícius 12\' — Lewandowski 28\'',
+    stream: 'https://www.youtube.com/embed/oFGKfH6BxQQ?autoplay=1&mute=1',
+    live: true
+  },
+  {
+    id: 3,
+    home: 'PSG', away: 'Bayern Munich',
+    homeEmoji: '🔴🔵', awayEmoji: '🔴',
+    league: 'Champions League',
+    minute: 82,
+    homeScore: 3, awayScore: 2,
+    events: 'Dembélé 15\', 70\' — Musiala 33\', Kane 61\'',
+    stream: 'https://www.youtube.com/embed/w0hPcTQnLpE?autoplay=1&mute=1',
+    live: true
+  },
+  {
+    id: 4,
+    home: 'Liverpool', away: 'Man City',
+    homeEmoji: '🔴', awayEmoji: '🔵',
+    league: 'Premier League',
+    minute: 15,
+    homeScore: 0, awayScore: 0,
+    events: 'No goals yet',
+    stream: 'https://www.youtube.com/embed/Dp9NgNgqN80?autoplay=1&mute=1',
+    live: true
+  },
+  {
+    id: 5,
+    home: 'AC Milan', away: 'Inter Milan',
+    homeEmoji: '🔴⚫', awayEmoji: '🔵⚫',
+    league: 'Serie A',
+    minute: 51,
+    homeScore: 1, awayScore: 2,
+    events: 'Leão 38\' — Lautaro 22\', Barella 47\'',
+    stream: 'https://www.youtube.com/embed/8yfMxPqFd_4?autoplay=1&mute=1',
+    live: true
+  },
+  {
+    id: 6,
+    home: 'Dortmund', away: 'Leipzig',
+    homeEmoji: '🟡', awayEmoji: '🔴⚪',
+    league: 'Bundesliga',
+    minute: 0,
+    homeScore: 0, awayScore: 0,
+    events: 'Starting soon',
+    stream: 'https://www.youtube.com/embed/MJbGySDpnoE?autoplay=1&mute=1',
+    live: false
+  }
+];
+
+// ===================== RENDER SIDEBAR =====================
+function renderSidebar(filter = '') {
+  const list = document.getElementById('matchList');
+  list.innerHTML = '';
+  const filtered = matches.filter(m => {
+    const q = filter.toLowerCase();
+    return m.home.toLowerCase().includes(q) || m.away.toLowerCase().includes(q) || m.league.toLowerCase().includes(q);
+  });
+  filtered.forEach((m, i) => {
+    const div = document.createElement('div');
+    div.className = 'match-item' + (m.id === currentMatch ? ' active' : '');
+    div.style.animationDelay = (i * 0.08) + 's';
+    div.style.animation = 'fadeUp 0.5s ease both';
+    div.onclick = () => loadMatch(m.id);
+    div.innerHTML = `
+      <div class="match-item-left">
+        <div class="${m.live ? 'match-item-live' : ''}" style="${!m.live ? 'background:#404050;width:8px;height:8px;border-radius:50%;flex-shrink:0' : ''}"></div>
+        <div class="match-item-info">
+          <h4>${m.home} vs ${m.away}</h4>
+          <span>${m.league}${m.live ? ' • ' + m.minute + '\'' : ' • Upcoming'}</span>
+        </div>
+      </div>
+      <div class="match-item-score">${m.homeScore} - ${m.awayScore}</div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+// ===================== RENDER SCORES GRID =====================
+function renderScores() {
+  const grid = document.getElementById('scoresGrid');
+  grid.innerHTML = '';
+  matches.forEach((m, i) => {
+    const card = document.createElement('div');
+    card.className = 'score-card';
+    card.style.animationDelay = (i * 0.08) + 's';
+    card.onclick = () => { loadMatch(m.id); document.getElementById('live').scrollIntoView({behavior:'smooth'}); };
+    card.style.cursor = 'pointer';
+    card.innerHTML = `
+      <div class="score-card-top">
+        <span class="score-card-league">${m.league}</span>
+        ${m.live ? '<span class="score-card-live"><span class="live-dot"></span> LIVE</span>' : '<span style="font-size:10px;color:#404040;font-weight:600;text-transform:uppercase;letter-spacing:0.5px">UPCOMING</span>'}
+      </div>
+      <div class="score-card-body">
+        <div class="score-team">
+          <div class="score-team-flag">${m.homeEmoji}</div>
+          <span class="score-team-name">${m.home}</span>
+        </div>
+        <div class="score-card-score">${m.homeScore} - ${m.awayScore}</div>
+        <div class="score-team away">
+          <div class="score-team-flag">${m.awayEmoji}</div>
+          <span class="score-team-name">${m.away}</span>
+        </div>
+      </div>
+      <div class="score-card-bottom">
+        <span class="score-card-minute">${m.live ? m.minute + '\'' : 'Pre-match'}</span>
+        <span class="score-card-events">
+          <iconify-icon icon="lucide:zap" style="font-size:11px;color:#404040"></iconify-icon>
+          ${m.events}
+        </span>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+// ===================== LOAD MATCH STREAM =====================
+let currentMatch = null;
+
+function loadMatch(id) {
+  const m = matches.find(x => x.id === id);
+  if (!m) return;
+  currentMatch = id;
+
+  // Update player
+  document.getElementById('playerTitle').textContent = `${m.home} vs ${m.away} — ${m.league}`;
+  document.getElementById('playerPlaceholder').style.display = 'none';
+
+  // Remove old iframe if exists
+  const old = document.getElementById('streamIframe');
+  if (old) old.remove();
+
+  const iframe = document.createElement('iframe');
+  iframe.id = 'streamIframe';
+  iframe.src = m.stream;
+  iframe.allow = 'autoplay; encrypted-media';
+  iframe.allowFullscreen = true;
+  iframe.style.cssText = 'width:100%;height:100%;border:none;position:absolute;inset:0';
+  document.getElementById('playerFrame').appendChild(iframe);
+
+  // Update info bar
+  document.getElementById('playerInfo').style.display = 'flex';
+  document.getElementById('homeLogo').textContent = m.homeEmoji;
+  document.getElementById('awayLogo').textContent = m.awayEmoji;
+  document.getElementById('homeName').textContent = m.home;
+  document.getElementById('awayName').textContent = m.away;
+  document.getElementById('homeScore').textContent = m.homeScore;
+  document.getElementById('awayScore').textContent = m.awayScore;
+  document.getElementById('matchMinute').textContent = m.live ? m.minute + "'" : 'Pre-match';
+  document.getElementById('matchLeague').textContent = m.league;
+
+  renderSidebar(document.getElementById('searchInput').value);
+  showToast(`Now watching: ${m.home} vs ${m.away}`);
+}
+
+// ===================== QUALITY BUTTONS =====================
+function setQuality(btn) {
+  document.querySelectorAll('.quality-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  showToast(`Quality set to ${btn.textContent}`);
+}
+
+// ===================== SEARCH FILTER =====================
+function filterMatches() {
+  const q = document.getElementById('searchInput').value;
+  renderSidebar(q);
+  // Also filter scores grid
+  document.querySelectorAll('.score-card').forEach(card => {
+    const text = card.textContent.toLowerCase();
+    card.style.display = text.includes(q.toLowerCase()) ? '' : 'none';
+  });
+}
+
+// ===================== TOAST =====================
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ===================== LIVE SCORE SIMULATION =====================
+setInterval(() => {
+  matches.forEach(m => {
+    if (m.live && m.minute < 90) {
+      m.minute += 1;
+      // Random goal chance (~2% per tick)
+      if (Math.random() < 0.02) {
+        if (Math.random() < 0.5) {
+          m.homeScore++;
+          m.events = m.events + `, ${Math.floor(Math.random()*80+10)}'`;
+        } else {
+          m.awayScore++;
+          m.events = m.events + `, ${Math.floor(Math.random()*80+10)}'`;
+        }
+      }
+    }
+    if (m.live && m.minute >= 90) {
+      m.minute = 90;
+      // Keep as 90' (full time indicator)
+    }
+  });
+
+  // Update sidebar scores if rendered
+  const items = document.querySelectorAll('.match-item-score');
+  matches.forEach((m, i) => {
+    if (items[i]) items[i].textContent = `${m.homeScore} - ${m.awayScore}`;
+  });
+
+  // Update player info if match is loaded
+  if (currentMatch) {
+    const m = matches.find(x => x.id === currentMatch);
+    if (m) {
+      document.getElementById('homeScore').textContent = m.homeScore;
+      document.getElementById('awayScore').textContent = m.awayScore;
+      document.getElementById('matchMinute').textContent = m.live ? m.minute + "'" : 'Pre-match';
+    }
+  }
+
+  // Re-render scores grid
+  renderScores();
+}, 4000);
+
+// ===================== INIT =====================
+renderSidebar();
+renderScores();
+
+// Auto-load first live match
+setTimeout(() => loadMatch(1), 500);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!doctype html>
+<html>
+  <head>
+    <style>
+    div{
+        border:1px solid blue;
+        padding :8px;
+    }  
+    </style>
+  </head>
+  <body>
+    <h1> document object </h1>
+    <h2>the getElementByclass name() method</h2>
+<p> change black ground color of the first element with the class "example"
+ and "color"</p>
+ <div class="example">
+    <p> this is paragrath </p>
+ </div>
+ <br>
+ <div class="example color">
+    <p> this is paragrah. </p>
+ </div>
+ <script>
+    let  collection=document.getElementsByClassName("example color");
+
+
+    collection[1].style.color="blue";
+    </script>
+    </body>
+    </html>

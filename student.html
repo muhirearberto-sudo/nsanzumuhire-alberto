@@ -1,0 +1,26 @@
+const form = document.getElementById("studentForm");
+const studentList = document.getElementById("studentList");
+
+form.addEventListener("submit", function(e) {
+
+  e.preventDefault();
+
+  const name = document.getElementById("name").value;
+  const email = document.getElementById("email").value;
+  const course = document.getElementById("course").value;
+
+  const studentDiv = document.createElement("div");
+
+  studentDiv.classList.add("student");
+
+  studentDiv.innerHTML = `
+    <h3>${name}</h3>
+    <p>${email}</p>
+    <p>${course}</p>
+  `;
+
+  studentList.appendChild(studentDiv);
+
+  form.reset();
+
+});
